@@ -72,9 +72,9 @@ function QEapprox_o0_inner(g_fun, Dg_fun, qvs_relaxed, n, input)
         inner = interval(c, c)
 
         for qv in Iterators.reverse(qvs_relaxed[j])
-            if quantifier(qv) === Exists
+            if quantifier(qv) == Exists
                 inner = inner+I(range_Dg, radii, index(qv))
-            elseif quantifier(qv) === Forall
+            elseif quantifier(qv) == Forall
                 inner = slash(inner, O(range_Dg, radii, index(qv)))
                 if (inner==EmptySet(1))
                     break

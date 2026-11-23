@@ -413,6 +413,9 @@ G = [interval(minus_inf, 0),
     interval(5 + strict_epsilon, plus_inf)]
 ```
 
+> [!CAUTION]
+> Make sure that $f_i$ ranges between `minus_inf` and `plus_inf` when using these values to represent $\mathbb{G}_i$.
+
 ## Formula
 
 > [!NOTE]

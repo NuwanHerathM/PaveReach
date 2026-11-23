@@ -145,10 +145,10 @@ end
 @testset "Expand intervals" begin
     intervals = [interval(-5, 5), interval(-5, 5), interval(minus_inf, 8), interval(3, plus_inf), interval(0, 10), interval(1, 2)]
     # sizes = repeat([1], 6)
-    @test expand_intervals(intervals, [2:2, 6:6]) == [interval(-5, 5), interval(minus_inf, -5 - strict_epsilon), interval(5 + strict_epsilon, plus_inf), interval(minus_inf, 8), interval(3, plus_inf), interval(0, 10), interval(minus_inf, 1 - strict_epsilon), interval(2 + strict_epsilon, plus_inf)]
-    @test expand_intervals(intervals, [1:1, 5:5]) == [interval(minus_inf, -5 - strict_epsilon), interval(5 + strict_epsilon, plus_inf), interval(-5, 5), interval(minus_inf, 8), interval(3, plus_inf), interval(minus_inf, -strict_epsilon), interval(10 + strict_epsilon, plus_inf), interval(1, 2)]
+    @test expand_intervals(intervals, [2:2, 6:6]) == [interval(-5, 5), interval(minus_inf, -5), interval(5, plus_inf), interval(minus_inf, 8), interval(3, plus_inf), interval(0, 10), interval(minus_inf, 1), interval(2, plus_inf)]
+    @test expand_intervals(intervals, [1:1, 5:5]) == [interval(minus_inf, -5), interval(5, plus_inf), interval(-5, 5), interval(minus_inf, 8), interval(3, plus_inf), interval(minus_inf, 0), interval(10, plus_inf), interval(1, 2)]
     # sizes = [2, 3, 1]
-    @test expand_intervals(intervals, [1:2, 6:6]) == [interval(minus_inf, -5 - strict_epsilon), interval(5 + strict_epsilon, plus_inf), interval(minus_inf, -5 - strict_epsilon), interval(5 + strict_epsilon, plus_inf), interval(minus_inf, 8), interval(3, plus_inf), interval(0, 10), interval(minus_inf, 1 - strict_epsilon), interval(2 + strict_epsilon, plus_inf)]
+    @test expand_intervals(intervals, [1:2, 6:6]) == [interval(minus_inf, -5), interval(5, plus_inf), interval(minus_inf, -5), interval(5, plus_inf), interval(minus_inf, 8), interval(3, plus_inf), interval(0, 10), interval(minus_inf, 1), interval(2, plus_inf)]
 end
 
 @testset "Inflate" begin
@@ -176,4 +176,38 @@ end
     R = [LazySets.IntervalModule.Interval(-10, 10), LazySets.IntervalModule.Interval(4, 6), LazySets.IntervalModule.Interval(-100, 5), LazySets.IntervalModule.Interval(-2, 0.5)]
     @test test_zero_in(M, R, positions_dict) == true
     @test test_zero_not_in(M, R, positions_dict) == false
+end
+
+@testset "Pseudo complement" begin
+    @testset "Closed interval" begin
+        x = interval(-3.0, 2.0)
+        result = pseudo_complement(x)
+        @test length(result) == 2
+        @test result[1] == interval(minus_inf, -3.0)
+        @test result[2] == interval(2.0, plus_inf)
+    end
+    @testset "Left semi-open interval" begin
+        x = interval(minus_inf, 3.0)
+        result = pseudo_complement(x)
+        @test length(result) == 1
+        @test result[1] == interval(3.0, plus_inf)
+    end
+    @testset "Right semi-open interval" begin
+        x = interval(2.0, plus_inf)
+        result = pseudo_complement(x)
+        @test length(result) == 1
+        @test result[1] == interval(minus_inf, 2.0)
+    end
+    @testset "Infinite interval" begin
+        x = interval(minus_inf, plus_inf)
+        result = pseudo_complement(x)
+        @test isempty(result)
+    end
+    @testset "Degenerate interval" begin
+        x = interval(4.0, 4.0)
+        result = pseudo_complement(x)
+        @test length(result) == 2
+        @test result[1] == interval(minus_inf, 4.0)
+        @test result[2] == interval(4.0, plus_inf)
+    end
 end

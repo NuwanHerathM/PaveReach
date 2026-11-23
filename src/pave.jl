@@ -109,13 +109,34 @@ end
 
 increment!(indices, lengths, pos) = increment!(indices, lengths, pos, 0)
 
-function complement(x::IntervalArithmetic.Interval{T}) where T <: AbstractFloat
+"""
+    Compute the closure of the complement of an interval `x`.
+
+    # Examples
+    ```jldoctest
+    julia> x = interval(1.0, 5.0)
+    [1.0, 5.0]
+
+    julia> pseudo_complement(x)
+    2-element Vector{Any}:
+    [-100001.0, 1.0]
+    [5.0, 100001.0]
+
+    julia> y = interval(minus_inf, 3.0)
+    [-100001.0, 3.0]
+
+    julia> pseudo_complement(y)
+    1-element Vector{Any}:
+    [3.0, 100001.0]
+    ```
+"""
+function pseudo_complement(x::IntervalArithmetic.Interval{T}) where T <: AbstractFloat
     l = []
     if x.lo != minus_inf
-        push!(l, interval(minus_inf, x.lo - strict_epsilon))
+        push!(l, interval(minus_inf, x.lo))
     end
     if x.hi != plus_inf
-        push!(l, interval(x.hi + strict_epsilon, plus_inf))
+        push!(l, interval(x.hi, plus_inf))
     end
     return l
 end
@@ -326,7 +347,7 @@ function expand_intervals(intervals::Vector{IntervalArithmetic.Interval{T}}, ran
     expanded_intervals = IntervalArithmetic.Interval{T}[]
     for i in 1:length(intervals)
         if i in positions
-            complement_intervals = complement(intervals[i])
+            complement_intervals = pseudo_complement(intervals[i])
             for interval in complement_intervals
                 push!(expanded_intervals, interval)
             end
