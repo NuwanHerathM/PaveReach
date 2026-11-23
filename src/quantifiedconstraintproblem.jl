@@ -26,19 +26,6 @@ function negation(qv::QuantifiedVariable)
     return (negation(quantifier), index)
 end
 
-function quantifiedvariables2dirtyvariables(qvs::Vector{QuantifiedVariable})
-    dirty_variables = Any[]
-    for qv in qvs
-        quantifier, index = qv
-        @match quantifier begin
-            $Forall => push!(dirty_variables, "forall", index)
-            $Exists => push!(dirty_variables, "exists", index)
-            _ => error("Unknown quantifier: $quantifier")
-        end
-    end
-    return dirty_variables
-end
-
 #----------------------------------------------------------------------------------------
 
 function _build_ranges(sizes::Vector{Int})
@@ -66,7 +53,7 @@ struct ProblemParameters
     qvs::Vector{QuantifiedVariable}
     p::Int
     function ProblemParameters(M::SyntaxTree, variables::AbstractVector{Num}, f_num::Vector{Num}, sizes::Vector{Int}, qvs::Vector{QuantifiedVariable}, p::Int)
-        @assert length(sizes) == length(atoms(M)) "Number of dimensions should be equal to number of predicates."
+        @assert length(sizes) == length(atoms(M)) "Number of dimensions (in sizes) should be equal to number of predicates (in M)."
         userfunctions = UserDefinedSymbolicFunctions(variables, f_num)
         new(M, userfunctions, sizes, qvs, p)
     end
@@ -83,7 +70,7 @@ struct ProblemParameters
         ProblemParameters(variables, f_num, convert(Vector{QuantifiedVariable}, qvs), p)
     end
     function ProblemParameters(M::SyntaxTree, f::Vector{Function}, Df::JacobianMatrix, sizes::Vector{Int}, qvs::Vector{QuantifiedVariable}, p::Int)
-        @assert length(sizes) == length(atoms(M)) "Number of dimensions should be equal to number of predicates."
+        @assert length(sizes) == length(atoms(M)) "Number of dimensions (in sizes) should be equal to number of predicates (in M)."
         userfunctions = UserDefinedFunctions(f, Df)
         new(M, userfunctions, sizes, qvs, p)
     end

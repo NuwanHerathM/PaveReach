@@ -381,9 +381,8 @@ end
 function create_is_in_1(qcp::UnderapproxQuantifiedConstraintProblem, intervals::AbstractVector{IntervalArithmetic.Interval{T}})::Function where {T<:AbstractFloat}
     return function(X::IntervalArithmetic.IntervalBox{N, T}) where N
         qvs_relaxed = get_qvs_relaxed(qcp)
-        quantifiers_relaxed = [[[(Forall, i) for i in 1:length(X)]; qvs_relaxed[j]; [(Exists, length(X)+length(qvs_relaxed[j])+i) for i in 1:length(get_G(qcp))]] for j in eachindex(qvs_relaxed)]
-        dirty_quantifiers_relaxed = quantifiedvariables2dirtyvariables.(quantifiers_relaxed)
-        R_inner = QEapprox_o0_inner(get_f(qcp), get_Df(qcp), dirty_quantifiers_relaxed, length(get_G(qcp)), [X.v; intervals; get_G(qcp)])
+        complete_qvs_relaxed = [[[(Forall, i) for i in 1:length(X)]; qvs_relaxed[j]; [(Exists, length(X)+length(qvs_relaxed[j])+i) for i in 1:length(get_G(qcp))]] for j in eachindex(qvs_relaxed)]
+        R_inner = QEapprox_o0_inner(get_f(qcp), get_Df(qcp), complete_qvs_relaxed, length(get_G(qcp)), [X.v; intervals; get_G(qcp)])
         global NB_EVALUATIONS
         NB_EVALUATIONS += 1
         return test_zero_in(get_M(qcp), R_inner, get_positions_dict(qcp))
@@ -392,9 +391,8 @@ end
 
 function create_is_in_2(qcp::OverapproxQuantifiedConstraintProblem, intervals::AbstractVector{IntervalArithmetic.Interval{T}})::Function where {T<:AbstractFloat}
     return function(X::IntervalArithmetic.IntervalBox{N, T}) where N
-        quantifiers = [[(Exists, i) for i in 1:length(X)]; negation.(get_qvs(qcp)); [(Exists, length(X)+length(get_qvs(qcp))+i) for i in 1:length(get_G(qcp))]]
-        dirty_quantifiers = quantifiedvariables2dirtyvariables(quantifiers)
-        R_outer = QEapprox_o0_outer(get_f(qcp), get_Df(qcp), dirty_quantifiers, length(get_G(qcp)), [X.v; intervals; get_G(qcp)])
+        complete_qvs = [[(Exists, i) for i in 1:length(X)]; negation.(get_qvs(qcp)); [(Exists, length(X)+length(get_qvs(qcp))+i) for i in 1:length(get_G(qcp))]]
+        R_outer = QEapprox_o0_outer(get_f(qcp), get_Df(qcp), complete_qvs, length(get_G(qcp)), [X.v; intervals; get_G(qcp)])
         global NB_EVALUATIONS
         NB_EVALUATIONS += 1
         return test_zero_not_in(get_M(qcp), R_outer, get_positions_dict(qcp)) 
@@ -403,9 +401,8 @@ end
 
 function create_is_out_1(qcp::OverapproxQuantifiedConstraintProblem, intervals::AbstractVector{IntervalArithmetic.Interval{T}})::Function where {T<:AbstractFloat}
     return function(X::IntervalArithmetic.IntervalBox{N, T}) where N
-        quantifiers = [[(Exists, i) for i in 1:length(X)]; get_qvs(qcp); [(Exists, length(X)+length(get_qvs(qcp))+i) for i in 1:length(get_G(qcp))]]
-        dirty_quantifiers = quantifiedvariables2dirtyvariables(quantifiers)
-        R_outer = QEapprox_o0_outer(get_f(qcp), get_Df(qcp), dirty_quantifiers, length(get_G(qcp)), [X.v; intervals; get_G(qcp)])
+        complete_qvs = [[(Exists, i) for i in 1:length(X)]; get_qvs(qcp); [(Exists, length(X)+length(get_qvs(qcp))+i) for i in 1:length(get_G(qcp))]]
+        R_outer = QEapprox_o0_outer(get_f(qcp), get_Df(qcp), complete_qvs, length(get_G(qcp)), [X.v; intervals; get_G(qcp)])
         global NB_EVALUATIONS
         NB_EVALUATIONS += 1
         return test_zero_not_in(get_M(qcp), R_outer, get_positions_dict(qcp))
@@ -415,9 +412,8 @@ end
 function create_is_out_2(qcp::UnderapproxQuantifiedConstraintProblem, intervals::AbstractVector{IntervalArithmetic.Interval{T}})::Function where {T<:AbstractFloat}
     return function(X::IntervalArithmetic.IntervalBox{N, T}) where N
         qvs_relaxed = get_qvs_relaxed(qcp)
-        quantifiers_relaxed = [[[(Forall, i) for i in 1:length(X)]; negation.(qvs_relaxed[j]); [(Exists, length(X)+length(qvs_relaxed[j])+i) for i in 1:length(get_G(qcp))]] for j in eachindex(qvs_relaxed)]
-        dirty_quantifiers_relaxed = quantifiedvariables2dirtyvariables.(quantifiers_relaxed)
-        R_inner = QEapprox_o0_inner(get_f(qcp), get_Df(qcp), dirty_quantifiers_relaxed, length(get_G(qcp)), [X.v; intervals; get_G(qcp)])
+        complete_qvs_relaxed = [[[(Forall, i) for i in 1:length(X)]; negation.(qvs_relaxed[j]); [(Exists, length(X)+length(qvs_relaxed[j])+i) for i in 1:length(get_G(qcp))]] for j in eachindex(qvs_relaxed)]
+        R_inner = QEapprox_o0_inner(get_f(qcp), get_Df(qcp), complete_qvs_relaxed, length(get_G(qcp)), [X.v; intervals; get_G(qcp)])
         global NB_EVALUATIONS
         NB_EVALUATIONS += 1
         return test_zero_in(get_M(qcp), R_inner, get_positions_dict(qcp))

@@ -46,7 +46,7 @@ function build_function_f_Df(f_num, x, n::Int, p::Int)
     return f_fun, Df_fun
 end
 
-function QEapprox_o0_inner(g_fun, Dg_fun, quantifiers_relaxed, n, input)
+function QEapprox_o0_inner(g_fun, Dg_fun, qvs_relaxed, n, input)
     global inn = [] #LazySets.Interval(0.0,0.0) for k = 1:n] 
 
     p = length(input)
@@ -71,34 +71,36 @@ function QEapprox_o0_inner(g_fun, Dg_fun, quantifiers_relaxed, n, input)
 
         inner = interval(c, c)
 
-        for i = (2p-1):-2:1
-            if quantifiers_relaxed[j][i] == "exists"
-                inner = inner+I(range_Dg, radii, quantifiers_relaxed[j][i+1])
-            else
-                inner = slash(inner, O(range_Dg, radii, quantifiers_relaxed[j][i+1]))
+        for qv in Iterators.reverse(qvs_relaxed[j])
+            if quantifier(qv) === Exists
+                inner = inner+I(range_Dg, radii, index(qv))
+            elseif quantifier(qv) === Forall
+                inner = slash(inner, O(range_Dg, radii, index(qv)))
                 if (inner==EmptySet(1))
                     break
                 end
+            else
+                throw(ArgumentError("qvs_relaxed shoud contain lists of QuantifiedVariable, it cannot contain $(qv)."))
             end
         end
-
+        
         if (inner==EmptySet(1))
             push!(inn, inner)
         else
             push!(inn, LazySets.Interval(inner))
         end
     end
-
+    
     return inn
 end
 
-function QEapprox_o0_outer(g_fun, Dg_fun, quantifiers, n, input)
+function QEapprox_o0_outer(g_fun, Dg_fun, qvs, n, input)
     global out = [] #LazySets.Interval(0.0,0.0) for k = 1:n] 
-
+    
     p = length(input)
     radii = IntervalArithmetic.radius.(input)
     input_center = mid.(input)
-
+    
     inputcs = []
     for k in 1:p
         inputc = Vector{IntervalArithmetic.Interval{Float64}}(undef, p)
@@ -106,25 +108,27 @@ function QEapprox_o0_outer(g_fun, Dg_fun, quantifiers, n, input)
         inputc[(k+1):p] = [interval(c, c) for c in input_center[(k+1):p]]
         push!(inputcs, inputc)
     end
-
+    
     for j in 1:n
         c = Base.invokelatest(g_fun[j], input_center...)
-
+        
         range_Dg = Vector(undef, p)
         for k in 1:p
             range_Dg[k] = Base.invokelatest(Dg_fun[j, k], inputcs[k]...)
         end
-
+        
         outer = interval(c, c)
-
-        for i = (2p-1):-2:1
-            if quantifiers[i] == "exists"
-                outer = outer+O(range_Dg, radii, quantifiers[i+1])
-            else
-                outer = slash(outer, I(range_Dg, radii, quantifiers[i+1]))
+        
+        for qv in Iterators.reverse(qvs)
+            if quantifier(qv) == Exists
+                outer = outer+O(range_Dg, radii, index(qv))
+            elseif quantifier(qv) == Forall
+                outer = slash(outer, I(range_Dg, radii, index(qv)))
                 if (outer==EmptySet(1))
                     break
                 end
+            else
+                throw(ArgumentError("qvs shoud contain elements of type QuantifiedVariable, it cannot contain $(qv)."))
             end
         end
 
